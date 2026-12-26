@@ -121,7 +121,7 @@ export function ContactSection() {
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="Votre nom"
+                placeholder={t.contact.name}
                 className="w-full rounded-xl border border-gray-800 bg-gray-900 px-4 py-3 text-white placeholder-gray-600 transition-colors focus:border-red-500 focus:outline-none"
               />
             </div>
@@ -157,7 +157,16 @@ export function ContactSection() {
             </div>
 
             {submitMessage && (
-              <p className="text-sm text-emerald-300">{submitMessage}</p>
+              <p
+                role="status"
+                className={`text-sm ${
+                  submitMessage === t.contact.error
+                    ? "text-amber-300"
+                    : "text-emerald-300"
+                }`}
+              >
+                {submitMessage}
+              </p>
             )}
 
             <button

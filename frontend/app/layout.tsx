@@ -16,32 +16,55 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://frontend-wheat-two-hh3yzglt50.vercel.app";
+
+const siteTitle = "Développeur web à Douala, Cameroun | Vessah Ndifon";
+const siteDescription =
+  "Vessah Ndifon, développeur web Full Stack à Douala (Bonabéri). Création de sites web et d'applications avec React, Next.js et ASP.NET Core. Découvrez mes projets.";
+
+// Aide Google à relier le site, la personne et la ville.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Vessah Ndifon Ayatoulaye",
+  alternateName: ["Vessah Ndifon", "VNAtech"],
+  jobTitle: "Développeur web Full Stack",
+  url: siteUrl,
+  image: `${siteUrl}/photo.png`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Douala",
+    addressCountry: "CM",
+  },
+  knowsAbout: ["React", "Next.js", "ASP.NET Core", "API REST", "UI Design"],
+  sameAs: [
+    "https://github.com/vessah14",
+    "https://www.linkedin.com/in/ndifon-vessah-379aaa430/",
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: "Vessah - Développeur Full Stack & Designer",
-    template: "%s | Vessah"
-  },
-  description: "Portfolio de Vessah, développeur Full Stack et Designer spécialisé en React, Next.js, ASP.NET Core et Design Graphique. Découvrez mes projets et compétences.",
-  keywords: ["développeur", "full stack", "designer", "React", "Next.js", "ASP.NET", "portfolio", "web design", "Douala", "Vessah"],
-  authors: [{ name: "Vessah" }],
-  creator: "Vessah",
+  title: { default: siteTitle, template: "%s | Vessah Ndifon" },
+  description: siteDescription,
+  authors: [{ name: "Vessah Ndifon" }],
+  creator: "Vessah Ndifon",
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "fr_FR",
     url: siteUrl,
-    title: "Vessah - Développeur Full Stack & Designer",
-    description: "Portfolio de Vessah, développeur Full Stack et Designer spécialisé en React, Next.js, ASP.NET Core et Design Graphique.",
-    siteName: "Portfolio Vessah",
+    title: siteTitle,
+    description: siteDescription,
+    siteName: "Vessah Ndifon",
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Vessah - Développeur Full Stack & Designer",
-    description: "Portfolio de Vessah, développeur Full Stack et Designer spécialisé en React, Next.js, ASP.NET Core et Design Graphique.",
-    creator: "@vessah14",
+    card: "summary",
+    title: siteTitle,
+    description: siteDescription,
   },
+  // Validation Google Search Console : ne pas supprimer.
+  verification: { google: "VMrPg5SlaNfLHJTNKfVdojURpp1MgUEG6xxhdKAHzIo" },
   robots: {
     index: true,
     follow: true,
@@ -53,9 +76,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-verification-code",
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -65,6 +85,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <LanguageProvider>
           <Navbarre />
           {children}

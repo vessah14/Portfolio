@@ -9,14 +9,11 @@ import {
 import type { SkillCategory, SkillItem, SkillLevel } from "@/data/about";
 import { useLanguage } from "@/app/i18n/LanguageProvider";
 import { apiFetch } from "@/lib/api";
-
-type ApiCompetence = {
-  id: string;
-  nom: string;
-  niveau: string;
-  progression: number;
-  create_at: string;
-};
+import {
+  fixText,
+  localCompetences,
+  type ApiCompetence,
+} from "@/lib/portfolioData";
 
 const skillCategoryDefinitions = [
   {
@@ -110,72 +107,60 @@ function classifySkill(name: string): SkillCategory["title"] {
   return category?.title ?? "Frontend";
 }
 
+function toSkillCategories(competences: ApiCompetence[]): SkillCategory[] {
+  const skills: SkillItem[] = competences.flatMap((competence) => {
+    const name = fixText(competence.nom);
+    const level = competence.niveau.trim();
+
+    if (!name || !isSkillLevel(level)) {
+      return [];
+    }
+
+    return [
+      {
+        name,
+        level,
+        progress: Math.max(0, Math.min(100, competence.progression)),
+      },
+    ];
+  });
+
+  return skillCategoryDefinitions
+    .map((category) => ({
+      title: category.title,
+      icon: category.icon,
+      skills: skills
+        .filter((skill) => classifySkill(skill.name) === category.title)
+        .sort((a, b) => b.progress - a.progress),
+    }))
+    .filter((category) => category.skills.length > 0);
+}
+
 export function SkillsSection() {
   const { t } = useLanguage();
-  const [skillCategories, setSkillCategories] = useState<SkillCategory[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+  const [skillCategories, setSkillCategories] = useState<SkillCategory[]>(() =>
+    toSkillCategories(localCompetences),
+  );
 
   useEffect(() => {
-    const loadSkills = async () => {
+    const refreshSkills = async () => {
       try {
-        const apiCompetences = await apiFetch<ApiCompetence[]>("Competences");
+        const competences = await apiFetch<ApiCompetence[]>("Competences");
 
-        if (!Array.isArray(apiCompetences)) {
-          throw new Error("La réponse API des compétences est invalide.");
+        if (Array.isArray(competences) && competences.length > 0) {
+          setSkillCategories(toSkillCategories(competences));
         }
-
-        const mappedSkills: SkillItem[] = apiCompetences.flatMap((competence) => {
-          const name = competence.nom.trim();
-          const level = competence.niveau.trim();
-
-          if (!name || !isSkillLevel(level)) {
-            return [];
-          }
-
-          return [
-            {
-              name,
-              level,
-              progress: Math.max(0, Math.min(100, competence.progression)),
-            },
-          ];
-        });
-
-        const groupedSkills = skillCategoryDefinitions.map((category) => ({
-          title: category.title,
-          icon: category.icon,
-          skills: mappedSkills.filter(
-            (skill) => classifySkill(skill.name) === category.title,
-          ),
-        }));
-
-        setSkillCategories(
-          groupedSkills.filter((category) => category.skills.length > 0),
-        );
-        setHasError(false);
       } catch {
-        setSkillCategories([]);
-        setHasError(true);
-      } finally {
-        setIsLoading(false);
+        // API indisponible : on garde les données locales.
       }
     };
 
-    loadSkills();
+    refreshSkills();
   }, []);
 
   return (
     <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
-      {isLoading && (
-        <p className="text-sm text-gray-400">Chargement des compétences...</p>
-      )}
-      {hasError && (
-        <p className="text-sm text-amber-300">
-          Les compétences sont indisponibles actuellement.
-        </p>
-      )}
-      {!isLoading && !hasError && skillCategories.length === 0 && (
+      {skillCategories.length === 0 && (
         <p className="text-sm text-gray-400">{t.projects.noSkills}</p>
       )}
       {skillCategories.map((category) => (

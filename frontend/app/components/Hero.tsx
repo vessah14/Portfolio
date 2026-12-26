@@ -8,7 +8,7 @@ import { motion } from "motion/react";
 export default function Hero() {
   const { t } = useLanguage();
   return (
-    <section id="home" className="bg-black text-white py-20 scroll-mt-20">
+    <section id="home" className="overflow-x-clip bg-black text-white py-20 scroll-mt-20">
       <div className="max-w-[1100px] mx-auto px-4 border-b py-10 border-gray-500 flex flex-col lg:flex-row items-center justify-between gap-8">
         <motion.div
           initial={{ opacity: 0, x: -100 }}
@@ -24,7 +24,7 @@ export default function Hero() {
           </div>
           <h2 className="text-sm lg:text-xl text-gray-500 ">{t.hero.hello}</h2>
           <h1 className="text-2xl md:text-6xl font-extrabold flex flex-col gap-1 lg:gap-6">
-            Vessahndifon <span className="text-red-500">Ayatoulaye</span>
+            Vessah Ndifon <span className="text-red-500">Ayatoulaye</span>
           </h1>
           <p className="text-gray-300 mt-4 max-w-lg">{t.hero.description}</p>
 
@@ -70,7 +70,7 @@ function Photo({ engineering }: { engineering: string }) {
         >
           <Image
             src="/photo.png"
-            alt="Photo de profil"
+            alt="Vessah Ndifon, développeur web à Douala"
             width={240}
             height={240}
             className="w-full h-full object-cover"
@@ -86,7 +86,7 @@ function Photo({ engineering }: { engineering: string }) {
             duration: 2.5,
             repeat: Infinity,
             ease: "easeInOut",
-          }} className="absolute top-2 -right-15 md:top-6  flex items-center gap-1.5 bg-gray-900 border border-gray-700 rounded-full px-3 py-1.5 shadow-md">
+          }} className="absolute top-2 -right-8 md:top-6 lg:right-0 flex items-center gap-1.5 bg-gray-900 border border-gray-700 rounded-full px-3 py-1.5 shadow-md">
         <span>🎨</span>
         <span className="text-white text-xs font-medium">Design</span>
       </motion.div>
@@ -98,7 +98,7 @@ function Photo({ engineering }: { engineering: string }) {
             duration: 2,
             repeat: Infinity,
             ease: "easeInOut",
-          }} className="absolute bottom-4 -left-20 md:bottom-8  flex items-center gap-1.5 bg-gray-900 border border-gray-700 rounded-full px-3 py-1.5 shadow-md">
+          }} className="absolute bottom-4 -left-16 md:bottom-8 flex items-center gap-1.5 bg-gray-900 border border-gray-700 rounded-full px-3 py-1.5 shadow-md">
         <span>💻</span>
         <span className="text-red-400 text-xs font-medium">{engineering}</span>
       </motion.div>

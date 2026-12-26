@@ -8,49 +8,31 @@ import { RealisationsSection } from "./components/RealisationsSection";
 import { SkillsSection } from "./components/SkillsSection";
 import { useLanguage } from "@/app/i18n/LanguageProvider";
 import { apiFetch } from "@/lib/api";
+import {
+  isCreativeCategory,
+  localCategories,
+  localCompetences,
+  localProjects,
+  toProjects,
+  type ApiCategory,
+  type ApiCompetence,
+  type ApiProject,
+} from "@/lib/portfolioData";
 
-type ApiProject = {
-  categorieId: string;
-};
+const INTERNSHIPS = 2;
 
-type ApiCategory = {
-  id: string;
-  nom: string;
-};
-
-type ApiCompetence = {
-  id: string;
-};
-
-type StatItem = {
-  value: string;
-  label: string;
-};
-
-const YEARS_OF_EXPERIENCE = 2;
-
-const normalizeCategoryName = (value: string) => {
-  const normalized = value.trim();
-
-  const map: Record<string, string> = {
-    design_graphique: "Design Graphique",
-    developpement_web: "Développement web",
-    ui_design: "UI Design",
-    developpement: "Développement",
-    design: "Design",
-  };
-
-  const lookupKey = normalized.toLowerCase();
-
-  if (map[lookupKey]) {
-    return map[lookupKey];
-  }
-
-  return normalized
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-};
+const computeStats = (
+  projects: ApiProject[],
+  categories: ApiCategory[],
+  competences: ApiCompetence[],
+) => [
+  projects.length,
+  toProjects(projects, categories).filter((project) =>
+    isCreativeCategory(project.category),
+  ).length,
+  competences.length,
+  INTERNSHIPS,
+];
 
 export default function Container() {
   return (
@@ -68,60 +50,34 @@ function About() {
     t.about.skills,
     t.about.experience,
   ];
-  const [stats, setStats] = useState<StatItem[] | null>(null);
-  const [isLoadingStats, setIsLoadingStats] = useState(true);
-  const [statsError, setStatsError] = useState(false);
+  const [stats, setStats] = useState(() =>
+    computeStats(localProjects, localCategories, localCompetences),
+  );
 
   useEffect(() => {
-    const loadStats = async () => {
+    const refreshStats = async () => {
       try {
-        const [apiProjects, apiCategories, apiCompetences] = await Promise.all([
+        const [projects, categories, competences] = await Promise.all([
           apiFetch<ApiProject[]>("Projet"),
           apiFetch<ApiCategory[]>("Categories"),
           apiFetch<ApiCompetence[]>("Competences"),
         ]);
 
         if (
-          !Array.isArray(apiProjects) ||
-          !Array.isArray(apiCategories) ||
-          !Array.isArray(apiCompetences)
+          Array.isArray(projects) &&
+          Array.isArray(categories) &&
+          Array.isArray(competences) &&
+          projects.length > 0
         ) {
-          throw new Error("La réponse API des statistiques est invalide.");
+          setStats(computeStats(projects, categories, competences));
         }
-
-        const categoryNames = new Map(
-          apiCategories.map((category) => [
-            category.id,
-            normalizeCategoryName(category.nom),
-          ]),
-        );
-
-        const creativeProjectsCount = apiProjects.filter((project) => {
-          const categoryName = categoryNames.get(project.categorieId) ?? "";
-
-          return (
-            categoryName.toLowerCase().includes("design") ||
-            categoryName.toLowerCase().includes("graphique")
-          );
-        }).length;
-
-        setStats([
-          { value: `${apiProjects.length}`, label: t.about.completed },
-          { value: `${creativeProjectsCount}`, label: t.about.creative },
-          { value: `${apiCompetences.length}`, label: t.about.skills },
-          { value: `${YEARS_OF_EXPERIENCE}`, label: t.about.experience },
-        ]);
-        setStatsError(false);
       } catch {
-        setStats(null);
-        setStatsError(true);
-      } finally {
-        setIsLoadingStats(false);
+        // API indisponible : on garde les données locales.
       }
     };
 
-    loadStats();
-  }, [t.about.completed, t.about.creative, t.about.experience, t.about.skills]);
+    refreshStats();
+  }, []);
 
   return (
     <>
@@ -172,21 +128,13 @@ function About() {
             </div>
 
             <div className="grid gap-4 pt-2 sm:grid-cols-2">
-              {isLoadingStats && (
-                <p className="text-sm text-gray-400">Chargement des statistiques...</p>
-              )}
-              {statsError && (
-                <p className="text-sm text-amber-300">
-                  Les statistiques sont indisponibles actuellement.
-                </p>
-              )}
-              {stats?.map((stat, index) => (
+              {stats.map((stat, index) => (
                 <div
-                  key={stat.label}
+                  key={statLabels[index]}
                   className="rounded-2xl border border-gray-700 bg-white/5 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.2)]"
                 >
                   <div className="text-4xl font-extrabold text-red-500 md:text-5xl">
-                    {stat.value}
+                    {stat}
                   </div>
                   <div className="mt-2 text-sm text-gray-300">
                     {statLabels[index]}
