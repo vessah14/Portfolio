@@ -103,7 +103,7 @@ function About() {
             </div>
           </div>
 
-          <div className="grid gap-4 grid-cols-2">
+          <div className="grid grid-cols-2 gap-4">
             {stats.map((stat, index) => (
               <div
                 key={statLabels[index]}
@@ -134,7 +134,7 @@ function About() {
           <h2 className="text-4xl font-extrabold leading-tight md:text-5xl">
             {t.about.skillsTitle}
           </h2>
-          <p className="space-y-4 text-lg leading-relaxed text-gray-300">
+          <p className="max-w-2xl text-lg leading-relaxed text-gray-300">
             {t.about.skillsDescription}
           </p>
           <div>

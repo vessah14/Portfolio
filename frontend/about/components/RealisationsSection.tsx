@@ -71,24 +71,25 @@ export function RealisationsSection() {
   ].filter((group) => group.projects.length > 0);
 
   return (
-    <section id="projects" className="mx-auto max-w-300 scroll-mt-20 px-6 py-16">
+    <section id="projects" className="mx-auto max-w-300 scroll-mt-20 px-4 py-20 sm:px-6 lg:px-8">
       <div className="mb-4 flex items-center gap-2">
         <span className="h-0.5 w-8 bg-red-500" />
         <span className="font-mono text-sm text-red-500">
           {t.projects.eyebrow}
         </span>
       </div>
-      <h2 className="text-4xl font-extrabold text-white">{t.projects.title}</h2>
-      <p className="mt-3 max-w-xl text-gray-400">{t.projects.description}</p>
+      <h2 className="text-4xl font-extrabold leading-tight text-white md:text-5xl">{t.projects.title}</h2>
+      <p className="mt-3 max-w-2xl text-lg text-gray-400">{t.projects.description}</p>
 
       {categories.length > 0 && (
         <div className="mt-6 flex flex-wrap gap-3">
           <button
             type="button"
+            aria-pressed={activeCategory === ""}
             onClick={() => setActiveCategory("")}
             className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
               activeCategory === ""
-                ? "bg-red-500 text-white"
+                ? "bg-red-600 text-white"
                 : "bg-gray-800 text-gray-300 hover:bg-gray-700"
             }`}
           >
@@ -98,10 +99,11 @@ export function RealisationsSection() {
             <button
               type="button"
               key={category}
+              aria-pressed={activeCategory === category}
               onClick={() => setActiveCategory(category)}
               className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                 activeCategory === category
-                  ? "bg-red-500 text-white"
+                  ? "bg-red-600 text-white"
                   : "bg-gray-800 text-gray-300 hover:bg-gray-700"
               }`}
             >

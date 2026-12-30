@@ -70,11 +70,11 @@ export default function Navbarre() {
       className={`sticky top-0 z-40 border-b p-4 transition-all duration-300 ${
         hasScrolled
           ? "border-gray-700/80 bg-black/90 shadow-lg shadow-black/30 backdrop-blur"
-          : "border-gray-500 bg-black"
+          : "border-gray-800 bg-black"
       }`}
     >
-      <div className="container mx-auto flex items-center justify-between gap-3">
-        <Link href="/#home" className="text-2xl font-bold text-white" aria-label="Accueil">
+      <div className="mx-auto max-w-300 flex items-center justify-between gap-3">
+        <Link href="/#home" className="text-2xl font-bold text-white" aria-label={`VNAtech, ${t.nav.home}`}>
           VNA<span className="text-red-500 italic">tech</span>
         </Link>
 
@@ -100,7 +100,7 @@ export default function Navbarre() {
           <a
             href="/cv-vna-tech.pdf"
             download
-            className="hidden cursor-pointer rounded-full bg-red-500 px-3 py-2 text-sm font-medium text-white duration-300 ease-in-out hover:translate-y-[-2px] hover:bg-red-600 hover:text-white hover:shadow-lg hover:shadow-red-400 sm:inline-block"
+            className="hidden cursor-pointer rounded-full bg-red-600 px-3 py-2 text-sm font-medium text-white duration-300 ease-in-out hover:translate-y-[-2px] hover:bg-red-700 hover:text-white hover:shadow-lg hover:shadow-red-400 sm:inline-block"
           >
             {t.nav.cv}
           </a>
@@ -135,7 +135,7 @@ export default function Navbarre() {
             href="/cv-vna-tech.pdf"
             download
             onClick={() => setIsOpen(false)}
-            className="rounded-full bg-red-500 px-3 py-2 text-center text-sm font-medium text-white hover:bg-red-600"
+            className="rounded-full bg-red-600 px-3 py-2 text-center text-sm font-medium text-white hover:bg-red-700"
           >
             {t.nav.cv}
           </a>

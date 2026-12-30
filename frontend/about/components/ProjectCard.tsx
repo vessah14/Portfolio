@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 
 import type { Project } from "@/data/about";
@@ -21,7 +21,7 @@ function renderDescription(text: string) {
 const DESCRIPTION_EXPAND_THRESHOLD = 160;
 
 export function ProjectCard({ project }: { project: Project }) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const { t } = useLanguage();
 
@@ -40,7 +40,7 @@ export function ProjectCard({ project }: { project: Project }) {
       <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-800 bg-gray-900 transition-colors hover:border-gray-700">
         <button
           type="button"
-          onClick={() => hasImage && setIsModalOpen(true)}
+          onClick={() => dialogRef.current?.showModal()}
           className="relative block h-48 w-full shrink-0 overflow-hidden"
           aria-label={`${t.projects.viewImage} ${project.title}`}
           disabled={!hasImage}
@@ -68,7 +68,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-white">{project.title}</h3>
-            {project.year && <span className="text-sm text-gray-500">{project.year}</span>}
+            {project.year && <span className="text-sm text-gray-400">{project.year}</span>}
           </div>
 
           <p
@@ -113,7 +113,7 @@ export function ProjectCard({ project }: { project: Project }) {
                 href={project.lien}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-medium text-red-500 hover:text-red-400"
+                className="inline-flex items-center gap-1 text-sm font-medium text-red-400 hover:text-red-300"
               >
                 {t.projects.viewSite} →
               </a>
@@ -122,8 +122,8 @@ export function ProjectCard({ project }: { project: Project }) {
             {!hasProjectLink && !isMobileProject && (
               <button
                 type="button"
-                onClick={() => hasImage && setIsModalOpen(true)}
-                className="inline-flex items-center gap-1 text-sm font-medium text-red-500 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={() => dialogRef.current?.showModal()}
+                className="inline-flex items-center gap-1 text-sm font-medium text-red-400 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!hasImage}
               >
                 {isDesignGraphic ? t.projects.viewDetail : t.projects.viewDetails} →
@@ -134,14 +134,20 @@ export function ProjectCard({ project }: { project: Project }) {
         </div>
       </div>
 
-      {isModalOpen && hasImage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
-          <div className="relative w-full max-w-4xl rounded-2xl border border-gray-700 bg-gray-950 p-3 shadow-2xl">
+      {hasImage && (
+        <dialog
+          ref={dialogRef}
+          aria-label={project.title}
+          onClick={(event) =>
+            event.target === event.currentTarget && event.currentTarget.close()
+          }
+          className="m-auto w-[calc(100%-2rem)] max-w-4xl rounded-2xl border border-gray-700 bg-gray-950 backdrop:bg-black/85"
+        >
+          <div className="relative p-3">
             <button
               type="button"
-              onClick={() => setIsModalOpen(false)}
+              onClick={() => dialogRef.current?.close()}
               className="absolute right-3 top-3 z-10 rounded-full bg-black/70 px-3 py-1 text-sm font-medium text-white hover:bg-black"
-              aria-label={t.projects.close}
             >
               {t.projects.close}
             </button>
@@ -154,7 +160,7 @@ export function ProjectCard({ project }: { project: Project }) {
               className="max-h-[80vh] w-full rounded-xl object-contain"
             />
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

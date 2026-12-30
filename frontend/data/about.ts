@@ -10,7 +10,7 @@ export type SkillItem = {
 
 export type SkillCategory = {
   title: string;
-  icon: string;
+  icon: LucideIcon;
   skills: SkillItem[];
 };
 

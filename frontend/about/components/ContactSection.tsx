@@ -52,17 +52,17 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="scroll-mt-20 px-6 py-20">
-      <div className="mx-auto max-w-6xl">
+    <section id="contact" className="scroll-mt-20 py-20">
+      <div className="mx-auto max-w-300 px-4 sm:px-6 lg:px-8">
         <div className="max-w-lg">
           <div className="mb-4 flex items-center gap-2">
             <span className="h-0.5 w-8 bg-red-500" />
             <span className="font-mono text-sm text-red-500">{t.contact.eyebrow}</span>
           </div>
-          <h2 className="text-4xl font-extrabold text-white">
+          <h2 className="text-4xl font-extrabold leading-tight text-white md:text-5xl">
             {t.contact.title}
           </h2>
-          <p className="mt-4 text-gray-400">{t.contact.description}</p>
+          <p className="mt-4 text-lg text-gray-400">{t.contact.description}</p>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2">
@@ -83,7 +83,11 @@ export function ContactSection() {
                     <Icon className={`h-5 w-5 ${info.iconColor}`} />
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500">{info.label}</p>
+                    <p className="text-xs text-gray-400">
+                      {info.label === "Localisation"
+                        ? t.contact.location
+                        : info.label}
+                    </p>
                     <p className="font-semibold text-white">{info.value}</p>
                   </div>
                 </Wrapper>
@@ -91,7 +95,7 @@ export function ContactSection() {
             })}
 
             <div className="pt-4">
-              <p className="mb-3 font-mono text-xs tracking-wide text-gray-500">
+              <p className="mb-3 text-sm text-gray-400">
                 {t.contact.social}
               </p>
               <div className="flex gap-3">
@@ -112,47 +116,52 @@ export function ContactSection() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="mb-2 block font-mono text-xs text-gray-400">
+              <label htmlFor="contact-name" className="mb-2 block text-sm text-gray-300">
                 {t.contact.name}
               </label>
               <input
                 required
                 type="text"
+                id="contact-name"
                 name="name"
+                autoComplete="name"
                 value={formData.name}
                 onChange={handleChange}
                 placeholder={t.contact.name}
-                className="w-full rounded-xl border border-gray-800 bg-gray-900 px-4 py-3 text-white placeholder-gray-600 transition-colors focus:border-red-500 focus:outline-none"
+                className="w-full rounded-xl border border-gray-800 bg-gray-900 px-4 py-3 text-white placeholder-gray-400 transition-colors focus:border-red-500"
               />
             </div>
 
             <div>
-              <label className="mb-2 block font-mono text-xs text-gray-400">
+              <label htmlFor="contact-email" className="mb-2 block text-sm text-gray-300">
                 Email
               </label>
               <input
                 required
                 type="email"
+                id="contact-email"
                 name="email"
+                autoComplete="email"
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="vous@domaine.com"
-                className="w-full rounded-xl border border-gray-800 bg-gray-900 px-4 py-3 text-white placeholder-gray-600 transition-colors focus:border-red-500 focus:outline-none"
+                className="w-full rounded-xl border border-gray-800 bg-gray-900 px-4 py-3 text-white placeholder-gray-400 transition-colors focus:border-red-500"
               />
             </div>
 
             <div>
-              <label className="mb-2 block font-mono text-xs text-gray-400">
+              <label htmlFor="contact-message" className="mb-2 block text-sm text-gray-300">
                 {t.contact.message}
               </label>
               <textarea
                 required
+                id="contact-message"
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
                 placeholder={t.contact.messagePlaceholder}
                 rows={5}
-                className="w-full resize-none rounded-xl border border-gray-800 bg-gray-900 px-4 py-3 text-white placeholder-gray-600 transition-colors focus:border-red-500 focus:outline-none"
+                className="w-full resize-none rounded-xl border border-gray-800 bg-gray-900 px-4 py-3 text-white placeholder-gray-400 transition-colors focus:border-red-500"
               />
             </div>
 
@@ -172,10 +181,10 @@ export function ContactSection() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 py-3.5 font-semibold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:bg-red-400"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3.5 font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {isSubmitting ? t.contact.sending : t.contact.send}
-              <Send className="h-4 w-4" />
+              <Send className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
         </div>

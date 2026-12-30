@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
+import { Code, Palette, Server, Wrench } from "lucide-react";
 import { levelStyles } from "@/data/about";
 import type { SkillCategory, SkillItem, SkillLevel } from "@/data/about";
 import { useLanguage } from "@/app/i18n/LanguageProvider";
@@ -17,7 +18,7 @@ import {
 const skillCategoryDefinitions = [
   {
     title: "Frontend",
-    icon: "💻",
+    icon: Code,
     keywords: [
       "react",
       "next",
@@ -41,7 +42,7 @@ const skillCategoryDefinitions = [
   },
   {
     title: "Backend",
-    icon: "⚙️",
+    icon: Server,
     keywords: [
       "node",
       "express",
@@ -71,7 +72,7 @@ const skillCategoryDefinitions = [
   },
   {
     title: "Design",
-    icon: "🎨",
+    icon: Palette,
     keywords: [
       "figma",
       "photoshop",
@@ -92,7 +93,7 @@ const skillCategoryDefinitions = [
   },
   {
     title: "Outils",
-    icon: "🛠️",
+    icon: Wrench,
     keywords: ["git"],
   },
 ] as const;
@@ -158,7 +159,7 @@ export function SkillsSection() {
   }, []);
 
   return (
-    <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 pt-6 md:grid-cols-2">
       {skillCategories.length === 0 && (
         <p className="text-sm text-gray-400">{t.projects.noSkills}</p>
       )}
@@ -172,7 +173,7 @@ export function SkillsSection() {
           className="rounded-2xl border border-gray-800 bg-gray-900 p-6"
         >
           <div className="mb-5 flex items-center gap-2">
-            <span className="text-xl">{category.icon}</span>
+            <category.icon className="h-5 w-5 text-red-400" aria-hidden="true" />
             <h3 className="text-lg font-bold text-white">
               {category.title === "Outils" ? t.about.tools : category.title}
             </h3>
