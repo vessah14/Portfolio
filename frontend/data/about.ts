@@ -5,8 +5,7 @@ export type SkillLevel = "Expert" | "Avancé" | "Intermédiaire";
 
 export type SkillItem = {
   name: string;
-  level: SkillLevel;
-  progress: number;
+  level?: SkillLevel;
 };
 
 export type SkillCategory = {
@@ -41,12 +40,6 @@ export const levelStyles: Record<SkillLevel, string> = {
   Avancé: "bg-sky-500/10 text-sky-400 border border-sky-500/30",
   Intermédiaire:
     "bg-amber-500/10 text-amber-400 border border-amber-500/30",
-};
-
-export const progressColors: Record<SkillLevel, string> = {
-  Expert: "bg-gradient-to-r from-emerald-500 to-sky-500",
-  Avancé: "bg-sky-500",
-  Intermédiaire: "bg-amber-500",
 };
 
 export const contactInfos: ContactInfo[] = [

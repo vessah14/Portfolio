@@ -33,6 +33,16 @@ export const localCategories: ApiCategory[] = [
 
 export const localProjects: ApiProject[] = [
   {
+    id: "01a2c691-550c-75f1-967d-22f0f278b1f7",
+    titre: "Site vitrine de vente de voitures",
+    description:
+      "Conception d'une plateforme web moderne dédiée à la vente de véhicules d'occasion. Elle propose une expérience immersive avec visualisation 3D interactive, catalogue automobile",
+    photo_Url: `${IMAGES}/v1798627741/portfolio/projects/Screenshot_1_bjvr7j.png`,
+    categorieId: WEB,
+    lien: "https://onix-maquette.vercel.app/",
+    create_at: "2026-12-30T10:49:02Z",
+  },
+  {
     id: "01a13ada-d450-7641-ac81-3b34342b666c",
     titre: "IMMO PILOT",
     description:
@@ -94,6 +104,7 @@ export const localCompetences: ApiCompetence[] = [
 // corrigé dans l'administration, sa ligne ici ne sert plus et peut être retirée.
 const textFixes: Record<string, string> = {
   IMMOPILOT: "IMMO PILOT",
+  "Site de vitrine de vente de voiture": "Site vitrine de vente de voitures",
   "Affihce publicitaire": "Affiche publicitaire",
   "Affiche de presentation de service": "Affiche de présentation de services",
   "Ici ses une affiche pour la présentation des service de VNAtech":
@@ -113,6 +124,35 @@ const textFixes: Record<string, string> = {
 };
 
 export const fixText = (value: string) => textFixes[value.trim()] ?? value.trim();
+
+// Compétences du CV absentes de la base : sans niveau tant qu'elles ne sont pas
+// saisies dans l'administration, dont la version prend alors le dessus.
+const cvCompetences: ApiCompetence[] = [
+  "JavaScript",
+  "API REST",
+  "SQL (MySQL, PostgreSQL)",
+  "Git, GitHub",
+].map((nom) => ({ id: nom, nom, niveau: "", progression: 0 }));
+
+export function withCvCompetences(competences: ApiCompetence[]) {
+  const names = new Set(
+    competences.map(({ nom }) => fixText(nom).toLowerCase()),
+  );
+
+  return [
+    ...competences,
+    ...cvCompetences.filter(({ nom }) => !names.has(nom.toLowerCase())),
+  ];
+}
+
+// Projets et stages où chaque compétence a servi, d'après le CV.
+export const skillUsage: Record<string, string> = {
+  "React.js": "CHENI.PROD",
+  "Next.js": "IMMO PILOT",
+  AngularJS: "ENICMAR",
+  "ASP.NET Core": "CHENI.PROD, IMMO PILOT",
+  "API REST": "CHENI.PROD",
+};
 
 export function normalizeCategoryName(value: string) {
   const map: Record<string, string> = {

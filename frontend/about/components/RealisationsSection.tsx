@@ -8,6 +8,7 @@ import { ProjectCard } from "./ProjectCard";
 import { useLanguage } from "@/app/i18n/LanguageProvider";
 import { apiFetch } from "@/lib/api";
 import {
+  isCreativeCategory,
   localCategories,
   localProjects,
   toProjects,
@@ -54,6 +55,21 @@ export function RealisationsSection() {
     ? projects.filter((project) => project.category === activeCategory)
     : projects;
 
+  const groups = [
+    {
+      title: t.projects.development,
+      projects: filteredProjects.filter(
+        (project) => !isCreativeCategory(project.category),
+      ),
+    },
+    {
+      title: t.projects.design,
+      projects: filteredProjects.filter((project) =>
+        isCreativeCategory(project.category),
+      ),
+    },
+  ].filter((group) => group.projects.length > 0);
+
   return (
     <section id="projects" className="mx-auto max-w-300 scroll-mt-20 px-6 py-16">
       <div className="mb-4 flex items-center gap-2">
@@ -99,19 +115,22 @@ export function RealisationsSection() {
         <p className="mt-8 text-gray-400">{t.projects.noProjects}</p>
       )}
 
-      {filteredProjects.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-        >
-          {filteredProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </motion.div>
-      )}
+      {groups.map((group) => (
+        <div key={group.title} className="mt-12">
+          <h3 className="text-2xl font-bold text-white">{group.title}</h3>
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          >
+            {group.projects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </motion.div>
+        </div>
+      ))}
     </section>
   );
 }

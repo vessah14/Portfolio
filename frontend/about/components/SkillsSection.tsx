@@ -2,16 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import {
-  levelStyles,
-  progressColors,
-} from "@/data/about";
+import { levelStyles } from "@/data/about";
 import type { SkillCategory, SkillItem, SkillLevel } from "@/data/about";
 import { useLanguage } from "@/app/i18n/LanguageProvider";
 import { apiFetch } from "@/lib/api";
 import {
   fixText,
   localCompetences,
+  skillUsage,
+  withCvCompetences,
   type ApiCompetence,
 } from "@/lib/portfolioData";
 
@@ -91,6 +90,11 @@ const skillCategoryDefinitions = [
       "prototyp",
     ],
   },
+  {
+    title: "Outils",
+    icon: "🛠️",
+    keywords: ["git"],
+  },
 ] as const;
 
 function isSkillLevel(value: string): value is SkillLevel {
@@ -108,30 +112,25 @@ function classifySkill(name: string): SkillCategory["title"] {
 }
 
 function toSkillCategories(competences: ApiCompetence[]): SkillCategory[] {
-  const skills: SkillItem[] = competences.flatMap((competence) => {
-    const name = fixText(competence.nom);
-    const level = competence.niveau.trim();
+  const skills: SkillItem[] = withCvCompetences(competences)
+    .sort((a, b) => b.progression - a.progression)
+    .map((competence) => {
+      const level = competence.niveau.trim();
 
-    if (!name || !isSkillLevel(level)) {
-      return [];
-    }
-
-    return [
-      {
-        name,
-        level,
-        progress: Math.max(0, Math.min(100, competence.progression)),
-      },
-    ];
-  });
+      return {
+        name: fixText(competence.nom),
+        level: isSkillLevel(level) ? level : undefined,
+      };
+    })
+    .filter((skill) => skill.name);
 
   return skillCategoryDefinitions
     .map((category) => ({
       title: category.title,
       icon: category.icon,
-      skills: skills
-        .filter((skill) => classifySkill(skill.name) === category.title)
-        .sort((a, b) => b.progress - a.progress),
+      skills: skills.filter(
+        (skill) => classifySkill(skill.name) === category.title,
+      ),
     }))
     .filter((category) => category.skills.length > 0);
 }
@@ -174,28 +173,31 @@ export function SkillsSection() {
         >
           <div className="mb-5 flex items-center gap-2">
             <span className="text-xl">{category.icon}</span>
-            <h3 className="text-lg font-bold text-white">{category.title}</h3>
+            <h3 className="text-lg font-bold text-white">
+              {category.title === "Outils" ? t.about.tools : category.title}
+            </h3>
           </div>
 
           <div className="space-y-5">
             {category.skills.map((skill, skillIndex) => (
               <div key={`${category.title}-${skill.name}-${skillIndex}`}>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-medium text-gray-200">
                     {skill.name}
                   </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${levelStyles[skill.level]}`}
-                  >
-                    {t.levels[skill.level]}
-                  </span>
+                  {skill.level && (
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${levelStyles[skill.level]}`}
+                    >
+                      {t.levels[skill.level]}
+                    </span>
+                  )}
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-800">
-                  <div
-                    className={`h-full rounded-full ${progressColors[skill.level]}`}
-                    style={{ width: `${skill.progress}%` }}
-                  />
-                </div>
+                {skillUsage[skill.name] && (
+                  <p className="mt-1 text-sm text-gray-400">
+                    {t.about.usedIn} {skillUsage[skill.name]}
+                  </p>
+                )}
               </div>
             ))}
           </div>

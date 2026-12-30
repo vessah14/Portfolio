@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
 import { ContactSection } from "./components/ContactSection";
+import { ExperienceSection } from "./components/ExperienceSection";
 import { RealisationsSection } from "./components/RealisationsSection";
 import { SkillsSection } from "./components/SkillsSection";
 import { useLanguage } from "@/app/i18n/LanguageProvider";
@@ -14,6 +13,7 @@ import {
   localCompetences,
   localProjects,
   toProjects,
+  withCvCompetences,
   type ApiCategory,
   type ApiCompetence,
   type ApiProject,
@@ -30,7 +30,7 @@ const computeStats = (
   toProjects(projects, categories).filter((project) =>
     isCreativeCategory(project.category),
   ).length,
-  competences.length,
+  withCvCompetences(competences).length,
   INTERNSHIPS,
 ];
 
@@ -91,32 +91,7 @@ function About() {
           </div>
         </div>
 
-        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-          <motion.div
-            initial={{ opacity: 0, x: -100 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="relative mx-auto w-full max-w-105"
-          >
-            <div className="absolute inset-6 rounded-full bg-red-500/10 blur-3xl" />
-
-            <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-linear-to-br from-zinc-900 via-zinc-800 to-zinc-950 p-3 shadow-[0_30px_80px_rgba(239,68,68,0.2)]">
-              <Image
-                src="/photo.png"
-                alt="Photo de profil"
-                width={520}
-                height={620}
-                priority
-                className="h-115 w-full rounded-[22px] object-cover object-center"
-              />
-            </div>
-
-            <div className="absolute right-4 top-4 flex items-center gap-2 rounded-full border border-red-500/40 bg-black/70 px-3 py-2 text-sm font-medium text-white backdrop-blur-sm">
-              <span aria-hidden="true">🎨</span>
-              <span>Design</span>
-            </div>
-          </motion.div>
-
+        <div className="grid items-center gap-10 lg:grid-cols-[1.3fr_0.7fr]">
           <div className="space-y-6">
             <h2 className="text-4xl font-extrabold leading-tight md:text-5xl">
               {t.about.title} <span className="text-red-500">{t.about.highlight}</span>
@@ -126,25 +101,27 @@ function About() {
               <p>{t.about.first}</p>
               <p>{t.about.second}</p>
             </div>
+          </div>
 
-            <div className="grid gap-4 pt-2 sm:grid-cols-2">
-              {stats.map((stat, index) => (
-                <div
-                  key={statLabels[index]}
-                  className="rounded-2xl border border-gray-700 bg-white/5 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.2)]"
-                >
-                  <div className="text-4xl font-extrabold text-red-500 md:text-5xl">
-                    {stat}
-                  </div>
-                  <div className="mt-2 text-sm text-gray-300">
-                    {statLabels[index]}
-                  </div>
+          <div className="grid gap-4 grid-cols-2">
+            {stats.map((stat, index) => (
+              <div
+                key={statLabels[index]}
+                className="rounded-2xl border border-gray-700 bg-white/5 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.2)]"
+              >
+                <div className="text-4xl font-extrabold text-red-500 md:text-5xl">
+                  {stat}
                 </div>
-              ))}
-            </div>
+                <div className="mt-2 text-sm text-gray-300">
+                  {statLabels[index]}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
+
+      <ExperienceSection />
 
       <div className="mt-20 space-y-6 bg-gray-950 py-20">
         <div className="mx-auto max-w-300 px-4 sm:px-6 lg:px-8">
