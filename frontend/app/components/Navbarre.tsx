@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLanguage } from "../i18n/LanguageProvider";
@@ -11,6 +12,9 @@ export default function Navbarre() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [hasScrolled, setHasScrolled] = useState(false);
+  // La page destinée aux clients Google Ads : ni menu, ni CV, ni lien vers l'accueil.
+  const pathname = usePathname();
+  const isLandingPage = pathname === "/creation-site-web";
   const { language, setLanguage, t } = useLanguage();
   const links = [
     { id: "home", label: t.nav.home },
@@ -48,7 +52,7 @@ export default function Navbarre() {
       window.removeEventListener("scroll", updateScrolledState);
       observer.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   // Fermeture du menu mobile avec la touche Échap
   useEffect(() => {
@@ -65,6 +69,12 @@ export default function Navbarre() {
       activeSection === id ? "text-red-400" : "text-gray-300 hover:text-white"
     }`;
 
+  const logo = (
+    <>
+      VNA<span className="text-red-500 italic">tech</span>
+    </>
+  );
+
   return (
     <nav
       className={`sticky top-0 z-40 border-b p-4 transition-all duration-300 ${
@@ -74,17 +84,26 @@ export default function Navbarre() {
       }`}
     >
       <div className="mx-auto max-w-300 flex items-center justify-between gap-3">
-        <Link href="/#home" className="text-2xl font-bold text-white" aria-label={`VNAtech, ${t.nav.home}`}>
-          VNA<span className="text-red-500 italic">tech</span>
-        </Link>
+        {isLandingPage ? (
+          <span className="text-2xl font-bold text-white">{logo}</span>
+        ) : (
+          <Link href="/#home" className="text-2xl font-bold text-white" aria-label={`VNAtech, ${t.nav.home}`}>
+            {logo}
+          </Link>
+        )}
 
-        <div className="hidden space-x-4 md:flex">
-          {links.map((link) => (
-            <a key={link.id} href={`/#${link.id}`} className={linkClass(link.id)}>
-              {link.label}
-            </a>
-          ))}
-        </div>
+        {!isLandingPage && (
+          <div className="hidden space-x-4 md:flex">
+            {links.map((link) => (
+              <a key={link.id} href={`/#${link.id}`} className={linkClass(link.id)}>
+                {link.label}
+              </a>
+            ))}
+            <Link href="/creation-site-web" className="text-sm text-gray-300 transition-colors hover:text-white">
+              {t.nav.createSite}
+            </Link>
+          </div>
+        )}
 
         <div className="flex items-center gap-3">
           {/* Bouton langue : uniquement en desktop, la version mobile est dans le menu déroulant */}
@@ -92,31 +111,35 @@ export default function Navbarre() {
             type="button"
             onClick={switchLanguage}
             aria-label={t.nav.switch}
-            className="hidden rounded-full border border-gray-600 px-3 py-2 text-sm font-medium text-gray-200 transition hover:border-red-400 hover:text-white md:block"
+            className={`${isLandingPage ? "" : "hidden md:block"} rounded-full border border-gray-600 px-3 py-2 text-sm font-medium text-gray-200 transition hover:border-red-400 hover:text-white`}
           >
             {language === "fr" ? "EN" : "FR"}
           </button>
 
-          <a
-            href="/cv-vna-tech.pdf"
-            download
-            className="hidden cursor-pointer rounded-full bg-red-600 px-3 py-2 text-sm font-medium text-white duration-300 ease-in-out hover:translate-y-[-2px] hover:bg-red-700 hover:text-white hover:shadow-lg hover:shadow-red-400 sm:inline-block"
-          >
-            {t.nav.cv}
-          </a>
+          {!isLandingPage && (
+            <>
+              <a
+                href="/cv-vna-tech.pdf"
+                download
+                className="hidden cursor-pointer rounded-full bg-red-600 px-3 py-2 text-sm font-medium text-white duration-300 ease-in-out hover:translate-y-[-2px] hover:bg-red-700 hover:text-white hover:shadow-lg hover:shadow-red-400 sm:inline-block"
+              >
+                {t.nav.cv}
+              </a>
 
-          <button
-            className="text-white md:hidden"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Menu"
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+              <button
+                className="text-white md:hidden"
+                onClick={() => setIsOpen(!isOpen)}
+                aria-label="Menu"
+                aria-expanded={isOpen}
+              >
+                {isOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      {isOpen && (
+      {isOpen && !isLandingPage && (
         <div className="mt-4 flex flex-col space-y-3 px-2 md:hidden">
           {links.map((link) => (
             <a
@@ -128,6 +151,9 @@ export default function Navbarre() {
               {link.label}
             </a>
           ))}
+          <Link href="/creation-site-web" onClick={() => setIsOpen(false)} className="text-left text-sm text-gray-300">
+            {t.nav.createSite}
+          </Link>
           <button type="button" onClick={switchLanguage} className="text-left text-sm text-gray-300">
             {language === "fr" ? "English" : "Français"}
           </button>
