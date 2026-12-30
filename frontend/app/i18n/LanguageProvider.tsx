@@ -8,12 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { MotionConfig } from "motion/react";
 
 export type Language = "fr" | "en";
 
 const translations = {
   fr: {
-    nav: { home: "Accueil", about: "À propos", projects: "Projets", contact: "Contact", cv: "Télécharger mon CV", createSite: "Créer mon site", switch: "Passer en anglais" },
+    nav: { home: "Accueil", about: "À propos", projects: "Projets", contact: "Contact", cv: "Télécharger mon CV", switch: "Passer en anglais" },
     hero: { badge: "Développeur Full Stack junior · Disponible", hello: "Bonjour, je suis", description: "Développeur web à Douala, au Cameroun, et designer UI/UX. Je crée des sites et des applications avec React, Next.js et ASP.NET Core.", projects: "Voir mes projets", contact: "Me contacter", engineering: "Génie Logiciel" },
     about: { eyebrow: "01. À propos", title: "Développeur web", highlight: "Full Stack", first: "Je m’appelle Vessah Ndifon Ayatoulaye. Je suis développeur web Full Stack à Douala, diplômé d’un BTS en Génie Logiciel en 2026. En stage comme sur mes projets personnels, je travaille avec React.js, Next.js, JavaScript, ASP.NET Core et des API REST.", second: "J’ai participé à une application de gestion de parc automobile et à une plateforme de réservation de billets de voyage. J’ai aussi créé IMMO PILOT, un outil de gestion immobilière. Je cherche maintenant un stage ou un poste junior pour travailler sur des projets concrets et continuer à progresser.", completed: "Projets réalisés", creative: "Projets créatifs", skills: "Technologies et outils", experience: "Stages en entreprise", usedIn: "Utilisé dans :", tools: "Outils", skillsEyebrow: "03. Compétences", skillsTitle: "Mes technologies", skillsDescription: "Je développe côté frontend et côté backend. Je fais aussi du design UI/UX et du design graphique." },
     experience: {
@@ -47,7 +48,7 @@ const translations = {
     access: { title: "Accès réservé à l’administration", description: "Les formulaires d’authentification ne sont disponibles que dans la partie admin." },
   },
   en: {
-    nav: { home: "Home", about: "About", projects: "Projects", contact: "Contact", cv: "Download my CV", createSite: "Get a website", switch: "Switch to French" },
+    nav: { home: "Home", about: "About", projects: "Projects", contact: "Contact", cv: "Download my CV", switch: "Switch to French" },
     hero: { badge: "Junior Full Stack Developer · Available", hello: "Hello, I am", description: "Web developer in Douala, Cameroon, and UI/UX designer. I build websites and apps with React, Next.js and ASP.NET Core.", projects: "View my projects", contact: "Contact me", engineering: "Software Engineering" },
     about: { eyebrow: "01. About", title: "Full Stack", highlight: "Web Developer", first: "My name is Vessah Ndifon Ayatoulaye. I am a Full Stack web developer in Douala, and I earned a BTS in Software Engineering in 2026. In my internships and personal projects, I work with React.js, Next.js, JavaScript, ASP.NET Core and REST APIs.", second: "I contributed to a fleet management app and a travel ticket booking platform. I also built IMMO PILOT, a property management tool. I am now looking for an internship or a junior role where I can work on real projects and keep learning.", completed: "Completed projects", creative: "Creative projects", skills: "Technologies and tools", experience: "Internships", usedIn: "Used in:", tools: "Tools", skillsEyebrow: "03. Skills", skillsTitle: "My technologies", skillsDescription: "I work on both the frontend and the backend. I also do UI/UX and graphic design." },
     experience: {
@@ -102,7 +103,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   const value = useMemo(() => ({ language, setLanguage, t: translations[language] }), [language]);
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+  return (
+    <LanguageContext.Provider value={value}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LanguageContext.Provider>
+  );
 }
 
 export function useLanguage() {

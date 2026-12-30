@@ -42,8 +42,6 @@ export const levelStyles: Record<SkillLevel, string> = {
     "bg-amber-500/10 text-amber-400 border border-amber-500/30",
 };
 
-export const WHATSAPP_NUMBER = "237691534291";
-
 export const contactInfos: ContactInfo[] = [
   {
     icon: Mail,
